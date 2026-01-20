@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLACKWIDOW | Liquid Staking on the Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: #161616;
+            --border-color: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --accent: #ffffff;
+            --accent-dim: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Syne', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Web Pattern Background */
+        .web-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.03;
+            z-index: 0;
+        }
+
+        .web-pattern svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Radial web in corner */
+        .corner-web {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .corner-web.top-right {
+            top: -200px;
+            right: -200px;
+            opacity: 0.06;
+        }
+
+        .corner-web.bottom-left {
+            bottom: -200px;
+            left: -200px;
+            opacity: 0.04;
+            transform: rotate(180deg);
+        }
+
+        /* Navigation */
+        nav {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 48px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a.active {
+            color: var(--text-primary);
+        }
+
+        .connect-btn {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border: none;
+            padding: 12px 24px;
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Content */
+        main {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 24px;
+            min-height: calc(100vh - 89px);
+        }
+
+        .hero-text {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .hero-text h1 {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 16px;
+        }
+
+        .hero-text p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Staking Card */
+        .stake-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 480px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stake-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 32px;
+            background: var(--bg-secondary);
+            padding: 4px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+        }
+
+        .tab:not(.active):hover {
+            color: var(--text-primary);
+        }
+
+        /* Input Section */
+        .input-section {
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .input-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--text-primary);
+        }
+
+        .input-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-family: 'Space Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            width: 60%;
+        }
+
+        .input-box input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .token-select {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .token-select:hover {
+            border-color: var(--text-primary);
+        }
+
+        .token-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9945FF, #14F195);
+        }
+
+        .token-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .token-select svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.5;
+        }
+
+        /* Arrow */
+        .swap-arrow {
+            display: flex;
+            justify-content: center;
+            margin: -8px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .swap-arrow button {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .swap-arrow button:hover {
+            background: var(--text-primary);
+        }
+
+        .swap-arrow button:hover svg {
+            stroke: var(--bg-primary);
+        }
+
+        .swap-arrow svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-primary);
+        }
+
+        /* Output Section */
+        .output-section {
+            margin-bottom: 24px;
+        }
+
+        .output-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .output-amount {
+            font-family: 'Space Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .output-token {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+        }
+
+        .output-token .token-icon {
+            background: linear-gradient(135deg, #ffffff, #888888);
+        }
+
+        /* Stats */
+        .stats {
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            margin-bottom: 24px;
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            color: var(--text-primary);
+        }
+
+        .stat-value.highlight {
+            color: #14F195;
+        }
+
+        /* Stake Button */
+        .stake-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border: none;
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .stake-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 30px rgba(255, 255, 255, 0.3);
+        }
+
+        .stake-btn:disabled {
+            background: var(--border-color);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Footer Stats */
+        .footer-stats {
+            display: flex;
+            gap: 48px;
+            margin-top: 48px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .footer-stat {
+            text-align: center;
+        }
+
+        .footer-stat-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .footer-stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stake-card {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .hero-text {
+            animation: fadeIn 0.6s ease-out 0.1s both;
+        }
+
+        .footer-stats {
+            animation: fadeIn 0.6s ease-out 0.2s both;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            nav {
+                padding: 16px 24px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero-text h1 {
+                font-size: 32px;
+            }
+
+            .stake-card {
+                padding: 24px;
+            }
+
+            .footer-stats {
+                flex-direction: column;
+                gap: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Web Pattern Background -->
+    <div class="web-pattern">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <pattern id="web-lines" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="50" x2="100" y2="50" stroke="white" stroke-width="0.5"/>
+                    <line x1="50" y1="0" x2="50" y2="100" stroke="white" stroke-width="0.5"/>
+                    <line x1="0" y1="0" x2="100" y2="100" stroke="white" stroke-width="0.3"/>
+                    <line x1="100" y1="0" x2="0" y2="100" stroke="white" stroke-width="0.3"/>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#web-lines)"/>
+        </svg>
+    </div>
+
+    <!-- Corner Web -->
+    <div class="corner-web top-right">
+        <svg viewBox="0 0 400 400">
+            <g stroke="white" fill="none" stroke-width="0.5">
+                <!-- Radial lines -->
+                <line x1="200" y1="200" x2="200" y2="0"/>
+                <line x1="200" y1="200" x2="400" y2="0"/>
+                <line x1="200" y1="200" x2="400" y2="200"/>
+                <line x1="200" y1="200" x2="400" y2="400"/>
+                <line x1="200" y1="200" x2="200" y2="400"/>
+                <line x1="200" y1="200" x2="0" y2="400"/>
+                <line x1="200" y1="200" x2="0" y2="200"/>
+                <line x1="200" y1="200" x2="0" y2="0"/>
+                <line x1="200" y1="200" x2="300" y2="0"/>
+                <line x1="200" y1="200" x2="400" y2="100"/>
+                <line x1="200" y1="200" x2="400" y2="300"/>
+                <line x1="200" y1="200" x2="300" y2="400"/>
+                <line x1="200" y1="200" x2="100" y2="400"/>
+                <line x1="200" y1="200" x2="0" y2="300"/>
+                <line x1="200" y1="200" x2="0" y2="100"/>
+                <line x1="200" y1="200" x2="100" y2="0"/>
+                <!-- Circular connections -->
+                <circle cx="200" cy="200" r="40"/>
+                <circle cx="200" cy="200" r="80"/>
+                <circle cx="200" cy="200" r="120"/>
+                <circle cx="200" cy="200" r="160"/>
+                <circle cx="200" cy="200" r="200"/>
+            </g>
+        </svg>
+    </div>
+
+    <div class="corner-web bottom-left">
+        <svg viewBox="0 0 400 400">
+            <g stroke="white" fill="none" stroke-width="0.5">
+                <line x1="200" y1="200" x2="200" y2="0"/>
+                <line x1="200" y1="200" x2="400" y2="0"/>
+                <line x1="200" y1="200" x2="400" y2="200"/>
+                <line x1="200" y1="200" x2="400" y2="400"/>
+                <line x1="200" y1="200" x2="200" y2="400"/>
+                <line x1="200" y1="200" x2="0" y2="400"/>
+                <line x1="200" y1="200" x2="0" y2="200"/>
+                <line x1="200" y1="200" x2="0" y2="0"/>
+                <circle cx="200" cy="200" r="50"/>
+                <circle cx="200" cy="200" r="100"/>
+                <circle cx="200" cy="200" r="150"/>
+                <circle cx="200" cy="200" r="200"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <svg class="logo-icon" viewBox="0 0 100 120" fill="white">
+                <!-- Corpo da aranha -->
+                <ellipse cx="50" cy="45" rx="18" ry="20"/>
+                <ellipse cx="50" cy="85" rx="12" ry="15"/>
+                <!-- Pernas superiores -->
+                <path d="M32 40 Q15 25 5 15" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M68 40 Q85 25 95 15" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <!-- Pernas médias superiores -->
+                <path d="M33 50 Q10 45 2 55" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M67 50 Q90 45 98 55" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <!-- Pernas médias inferiores -->
+                <path d="M40 75 Q20 85 8 95" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M60 75 Q80 85 92 95" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <!-- Pernas inferiores -->
+                <path d="M42 90 Q30 105 25 115" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M58 90 Q70 105 75 115" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <!-- Quelíceras -->
+                <path d="M45 98 L42 108 L48 105" fill="white"/>
+                <path d="M55 98 L58 108 L52 105" fill="white"/>
+            </svg>
+            BLACKWIDOW
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="active">Stake</a></li>
+            <li><a href="#">Dashboard</a></li>
+            <li><a href="#">Docs</a></li>
+        </ul>
+        <button class="connect-btn">CONNECT WALLET</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <div class="hero-text">
+            <h1>Liquid Staking on the Web</h1>
+            <p>Stake SOL. Receive bSOL. Earn rewards.</p>
+        </div>
+
+        <div class="stake-card">
+            <div class="tabs">
+                <button class="tab active">Stake</button>
+                <button class="tab">Unstake</button>
+            </div>
+
+            <div class="input-section">
+                <div class="input-label">
+                    <span>You stake</span>
+                    <span>Balance: 12.45 SOL</span>
+                </div>
+                <div class="input-box">
+                    <input type="number" placeholder="0.00" id="stakeAmount">
+                    <div class="token-select">
+                        <div class="token-icon"></div>
+                        <span class="token-name">SOL</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="swap-arrow">
+                <button>
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <polyline points="19 12 12 19 5 12"></polyline>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="output-section">
+                <div class="input-label">
+                    <span>You receive</span>
+                    <span>Balance: 0.00 bSOL</span>
+                </div>
+                <div class="output-box">
+                    <span class="output-amount" id="receiveAmount">0.00</span>
+                    <div class="output-token">
+                        <div class="token-icon"></div>
+                        <span class="token-name">bSOL</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-row">
+                    <span class="stat-label">Exchange Rate</span>
+                    <span class="stat-value">1 SOL = 0.9847 bSOL</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">APY</span>
+                    <span class="stat-value highlight">7.82%</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Fee</span>
+                    <span class="stat-value">0.1%</span>
+                </div>
+            </div>
+
+            <button class="stake-btn" id="stakeBtn" disabled>ENTER AMOUNT</button>
+        </div>
+
+        <div class="footer-stats">
+            <div class="footer-stat">
+                <div class="footer-stat-value">$24.5M</div>
+                <div class="footer-stat-label">Total Staked</div>
+            </div>
+            <div class="footer-stat">
+                <div class="footer-stat-value">7.82%</div>
+                <div class="footer-stat-label">Current APY</div>
+            </div>
+            <div class="footer-stat">
+                <div class="footer-stat-value">1,247</div>
+                <div class="footer-stat-label">Stakers</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Tab switching
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // Input handling
+        const stakeInput = document.getElementById('stakeAmount');
+        const receiveAmount = document.getElementById('receiveAmount');
+        const stakeBtn = document.getElementById('stakeBtn');
+
+        stakeInput.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            if (value > 0) {
+                receiveAmount.textContent = (value * 0.9847).toFixed(4);
+                receiveAmount.style.color = '#ffffff';
+                stakeBtn.disabled = false;
+                stakeBtn.textContent = 'STAKE SOL';
+            } else {
+                receiveAmount.textContent = '0.00';
+                receiveAmount.style.color = '#888888';
+                stakeBtn.disabled = true;
+                stakeBtn.textContent = 'ENTER AMOUNT';
+            }
+        });
+
+        // Connect wallet button
+        document.querySelector('.connect-btn').addEventListener('click', () => {
+            alert('Wallet connection will be implemented by your dev team');
+        });
+
+        // Stake button
+        stakeBtn.addEventListener('click', () => {
+            if (!stakeBtn.disabled) {
+                alert('Staking functionality will be implemented by your dev team');
+            }
+        });
+    </script>
+</body>
+</html>
